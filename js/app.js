@@ -936,6 +936,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // --- Projector Theme Controller ---
+  const btnThemeToggle = document.getElementById("btn-theme-toggle");
+  const themeBtnIcon = document.getElementById("theme-btn-icon");
+  const themeBtnText = document.getElementById("theme-btn-text");
+  const projectorBadge = document.getElementById("projector-badge");
+  const projectorBadgeText = document.getElementById("projector-badge-text");
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    if (isDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      if (themeBtnIcon) themeBtnIcon.textContent = "🌙";
+      if (themeBtnText) themeBtnText.textContent = "Dark Mode";
+      if (projectorBadge) projectorBadge.style.opacity = "0.75";
+      if (projectorBadgeText) projectorBadgeText.textContent = "Obsidian Dark";
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+      if (themeBtnIcon) themeBtnIcon.textContent = "☀️";
+      if (themeBtnText) themeBtnText.textContent = "White Mode";
+      if (projectorBadge) projectorBadge.style.opacity = "1";
+      if (projectorBadgeText) projectorBadgeText.textContent = "📽️ Projector Mode Active";
+    }
+    try {
+      localStorage.setItem("des_theme", isDark ? "dark" : "light");
+    } catch (e) {}
+  }
+
+  function initTheme() {
+    let savedTheme = "light";
+    try {
+      savedTheme = localStorage.getItem("des_theme") || "light";
+    } catch (e) {}
+    applyTheme(savedTheme);
+
+    if (btnThemeToggle) {
+      btnThemeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+      });
+    }
+  }
+
+  initTheme();
+
   // Initialize UI components
   initRoundStripPills();
   setupInteractiveListeners();

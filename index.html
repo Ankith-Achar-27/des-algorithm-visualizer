@@ -12,6 +12,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+    (function() {
+      try {
+        const savedTheme = localStorage.getItem("des_theme");
+        if (savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 
@@ -24,6 +36,17 @@
         <div class="brand-subtitle">Data Encryption Standard &bull; FIPS PUB 46-3</div>
       </div>
       <span class="brand-spec-tag">64-Bit Feistel Cipher</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="projector-badge" id="projector-badge" title="High-contrast white background active for projector presentation">
+        <span class="projector-badge-dot"></span>
+        <span id="projector-badge-text">📽️ Projector Mode Active</span>
+      </div>
+      <button type="button" id="btn-theme-toggle" class="theme-toggle-btn" aria-label="Toggle Projector White and Dark theme" title="Switch between Light (Projector) and Dark (Obsidian) theme">
+        <span id="theme-btn-icon">☀️</span>
+        <span id="theme-btn-text">White Mode</span>
+      </button>
     </div>
   </header>
 
