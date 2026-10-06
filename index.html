@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DES Cryptographic Studio — FIPS PUB 46-3 Visualizer</title>
+  <meta name="description" content="Professional Data Encryption Standard (DES) Cryptographic Studio and Feistel Network Laboratory.">
+  
+  <!-- Modern Clean Typography & Technical Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Sleek Studio Navigation Topbar -->
+  <header class="app-topbar">
+    <div class="brand-section">
+      <div class="brand-badge-icon">DES</div>
+      <div>
+        <h1 class="brand-title">DES Cryptographic Studio</h1>
+        <div class="brand-subtitle">Data Encryption Standard &bull; FIPS PUB 46-3</div>
+      </div>
+      <span class="brand-spec-tag">64-Bit Feistel Cipher</span>
+    </div>
+  </header>
+
+  <main class="app-container">
+
+    <!-- Unified Command Workbench (Inputs + Realtime Output Display) -->
+    <section class="workbench-card" aria-label="Cryptographic Workbench">
+      <div class="workbench-grid">
+        
+        <!-- Left: Input Configuration Column -->
+        <div class="workbench-inputs-col">
+          <div class="workbench-col-header">
+            <span class="workbench-title">Input Parameters</span>
+            <span class="workbench-subtitle">64-Bit Hexadecimal Block</span>
+          </div>
+          
+          <form id="des-form" onsubmit="return false;" novalidate>
+            <div class="input-fields-row">
+              
+              <!-- Plaintext Input -->
+              <div class="form-group">
+                <div class="field-header">
+                  <label for="plaintext-input" class="field-label">Plaintext Block (M)</label>
+                  <span id="plaintext-counter" class="counter-badge">0 / 16 hex</span>
+                </div>
+                <div class="input-wrapper">
+                  <input 
+                    type="text" 
+                    id="plaintext-input" 
+                    class="input-box" 
+                    placeholder="0123456789ABCDEF" 
+                    maxlength="16" 
+                    autocomplete="off" 
+                    spellcheck="false"
+                  >
+                </div>
+                <div class="field-caption">
+                  <span id="plaintext-msg" class="validation-feedback"></span>
+                </div>
+              </div>
+
+              <!-- Cipher Key Input -->
+              <div class="form-group">
+                <div class="field-header">
+                  <label for="key-input" class="field-label">Cipher Key (K)</label>
+                  <span id="key-counter" class="counter-badge">0 / 16 hex</span>
+                </div>
+                <div class="input-wrapper">
+                  <input 
+                    type="text" 
+                    id="key-input" 
+                    class="input-box" 
+                    placeholder="133457799BBCDFF1" 
+                    maxlength="16" 
+                    autocomplete="off" 
+                    spellcheck="false"
+                  >
+                </div>
+                <div class="field-caption">
+                  <span id="key-msg" class="validation-feedback"></span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Action Controls Toolbar -->
+            <div class="workbench-toolbar">
+              <button type="button" id="btn-encrypt" class="btn btn-primary">
+                <span class="btn-icon">&#9654;</span> Run DES Encryption
+              </button>
+              <button type="button" id="btn-example" class="btn btn-secondary">
+                Load Test Vector
+              </button>
+              <button type="button" id="btn-clear" class="btn btn-ghost">
+                Reset Fields
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Output Register Display Column -->
+        <div class="workbench-output-col">
+          <div class="workbench-col-header">
+            <span class="workbench-title">Ciphertext Register (C)</span>
+            <span id="output-status-badge" class="badge-status">Awaiting Input</span>
+          </div>
+
+          <div class="output-card">
+            <div class="output-card-header">
+              <span class="output-card-label">64-Bit Output Hexadecimal</span>
+              <span class="spec-verified-pill">&#10003; FIPS PUB 46-3 Verified</span>
+            </div>
+            <div id="ciphertext-display" class="output-value-display">-- -- -- -- -- -- -- --</div>
+            <div class="output-card-actions">
+              <button type="button" id="btn-copy-cipher" class="btn btn-sm btn-outline">
+                Copy Hex
+              </button>
+              <div class="workbench-relation-indicator">
+                M + K &rarr; 16 Feistel Rounds &rarr; C
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Workspace Pipeline Navigation (Out-of-the-Box Stage Switcher) -->
+    <nav class="studio-nav-bar" aria-label="DES Process Workspace Stages">
+      <div class="studio-tabs-track">
+        <button type="button" class="studio-tab active" data-tab="tab-stage3" id="tab-btn-stage3">
+          <span class="tab-badge">03</span>
+          <span class="tab-label">16 Feistel Rounds</span>
+          <span class="tab-pill-highlight">Core Engine</span>
+        </button>
+
+        <button type="button" class="studio-tab" data-tab="tab-stage2" id="tab-btn-stage2">
+          <span class="tab-badge">02</span>
+          <span class="tab-label">Key Schedule</span>
+          <span class="tab-chip" id="summary-tab-k1">K₁..K₁₆</span>
+        </button>
+
+        <button type="button" class="studio-tab" data-tab="tab-stage1" id="tab-btn-stage1">
+          <span class="tab-badge">01</span>
+          <span class="tab-label">Initial Permutation</span>
+          <span class="tab-chip" id="summary-tab-ip">IP &bull; L₀/R₀</span>
+        </button>
+
+        <button type="button" class="studio-tab" data-tab="tab-stage4" id="tab-btn-stage4">
+          <span class="tab-badge">04</span>
+          <span class="tab-label">Final Permutation</span>
+          <span class="tab-chip" id="summary-tab-fp">IP⁻¹</span>
+        </button>
+
+        <button type="button" class="studio-tab" data-tab="tab-binary" id="tab-btn-binary">
+          <span class="tab-badge">&#9633;</span>
+          <span class="tab-label">Binary Registers</span>
+          <span class="tab-chip">64-Bit Streams</span>
+        </button>
+
+        <button type="button" class="studio-tab" data-tab="tab-overview" id="tab-btn-overview">
+          <span class="tab-badge">&#8942;</span>
+          <span class="tab-label">Pipeline Overview</span>
+          <span class="tab-chip">All Stages</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Studio Stage Workspaces Container -->
+    <div class="studio-workspace-container">
+
+      <!-- ====================================================================
+           TAB 03: 16 FEISTEL ROUNDS & S-BOX LABORATORY (PRIMARY STAGE)
+           ==================================================================== -->
+      <section class="studio-tab-pane active" id="tab-stage3" aria-label="Stage 03: 16 Feistel Rounds">
+        
+        <!-- Stage Subheader Bar -->
+        <div class="stage-subheader">
+          <div class="stage-info-left">
+            <span class="stage-number-tag">Stage 03</span>
+            <div>
+              <h2 class="stage-heading">16 Feistel Function Rounds</h2>
+              <p class="stage-description">Lᵢ = Rᵢ₋₁ &bull; Rᵢ = Lᵢ₋₁ &oplus; f(Rᵢ₋₁, Kᵢ) &bull; Primary Cryptographic Engine</p>
+            </div>
+          </div>
+          
+          <div class="stage-summary-chips">
+            <span class="summary-chip"><span class="chip-k">Rounds:</span> <span class="chip-v">16 Computed</span></span>
+            <span class="summary-chip"><span class="chip-k">L₁₆:</span> <span class="chip-v" id="summary-l16">—</span></span>
+            <span class="summary-chip"><span class="chip-k">R₁₆:</span> <span class="chip-v" id="summary-r16">—</span></span>
+          </div>
+        </div>
+
+        <!-- Quick Round Strip Selector -->
+        <div class="round-strip-container">
+          <div class="round-strip-header">
+            <span class="strip-title">SELECT FEISTEL ROUND TO INSPECT:</span>
+            <div class="round-strip-actions">
+              <button type="button" id="btn-toggle-rounds-table" class="btn btn-xs btn-outline">
+                <span id="rounds-table-btn-text">Show Full 16-Round Table</span>
+              </button>
+            </div>
+          </div>
+          <div class="round-strip-pills" id="round-strip-pills">
+            <!-- 16 Round Pill Buttons (1-16) -->
+          </div>
+        </div>
+
+        <!-- Collapsible 16-Round Comparative Table -->
+        <div class="rounds-table-wrap" id="rounds-table-wrap" style="display: none;">
+          <table class="rounds-data-table" aria-label="16 Feistel Rounds Comparative Table">
+            <thead>
+              <tr>
+                <th style="width: 65px;">Round</th>
+                <th style="width: 55px;">Shift</th>
+                <th>Subkey Kᵢ (48b)</th>
+                <th>Input Lᵢ₋₁ (32b)</th>
+                <th>Input Rᵢ₋₁ (32b)</th>
+                <th>f(Rᵢ₋₁, Kᵢ) (32b)</th>
+                <th>Output Lᵢ (32b)</th>
+                <th>Output Rᵢ (32b)</th>
+                <th style="width: 75px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rounds-table-body">
+              <!-- Dynamically populated 1-16 -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Prompt Card (Visible when no round is selected) -->
+        <div class="inspector-prompt-box" id="inspector-prompt-box">
+          <div class="prompt-icon-ring">&#9432;</div>
+          <div class="prompt-text-block">
+            <strong>Select a Feistel round above (Rounds 01 – 16)</strong> to inspect its internal expansion function E(R), subkey XOR, S-Box substitutions, and P-permutation mechanics.
+          </div>
+        </div>
+
+        <!-- Feistel Round Inspector Detail Box -->
+        <div class="round-inspector-panel" id="round-inspector-panel" style="display: none;">
+          
+          <!-- Inspector Header Bar -->
+          <div class="inspector-header">
+            <div class="inspector-header-left">
+              <span class="inspector-title" id="inspector-round-title">Feistel Round Inspector &bull; Round 01</span>
+              <span class="panel-status-tag" id="inspector-round-shift">Shift: 1 bit</span>
+            </div>
+            
+            <div class="inspector-controls">
+              <div class="round-nav-group">
+                <button type="button" id="btn-prev-round" class="btn-sm btn-outline" title="Previous round">&larr; Prev</button>
+                <span id="inspector-nav-label" class="nav-round-indicator">Round 01 / 16</span>
+                <button type="button" id="btn-next-round" class="btn-sm btn-outline" title="Next round">Next &rarr;</button>
+              </div>
+
+              <div class="display-toggle-group">
+                <span class="toggle-label">Format:</span>
+                <button type="button" id="btn-format-hex" class="toggle-btn active">HEX</button>
+                <button type="button" id="btn-format-bin" class="toggle-btn">BINARY</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 1 & Step 3 Side-by-Side Grid -->
+          <div class="inspector-flow-grid">
+            
+            <!-- Step 1: Input Registers -->
+            <div class="flow-step-box">
+              <div class="step-section-heading">
+                <span>1. Round Inputs &amp; Subkey</span>
+                <span class="badge-subtle">Registers</span>
+              </div>
+              <div class="flow-kv"><span class="k">Left Half (Lᵢ₋₁):</span><span class="v" id="insp-input-l">—</span></div>
+              <div class="flow-kv"><span class="k">Right Half (Rᵢ₋₁):</span><span class="v" id="insp-input-r">—</span></div>
+              <div class="flow-kv"><span class="k">Round Key (Kᵢ):</span><span class="v" id="insp-subkey">—</span></div>
+            </div>
+
+            <!-- Step 3: Mixer & Outputs -->
+            <div class="flow-step-box">
+              <div class="step-section-heading">
+                <span>3. Mixer &amp; Round Outputs</span>
+                <span class="badge-subtle">L ⊕ f(R,K)</span>
+              </div>
+              <div class="flow-kv"><span class="k">Lᵢ₋₁ ⊕ f(R, K):</span><span class="v" id="insp-l-xor-f">—</span></div>
+              <div class="flow-kv"><span class="k">Next Lᵢ (= Rᵢ₋₁):</span><span class="v" id="insp-out-l">—</span></div>
+              <div class="flow-kv"><span class="k">Next Rᵢ (= L ⊕ f):</span><span class="v" id="insp-out-r">—</span></div>
+            </div>
+
+          </div>
+
+          <!-- Step 2: Feistel Function Pipeline Card -->
+          <div class="flow-step-box" style="margin-top: 1rem;">
+            <div class="step-section-heading">
+              <span>2. Feistel Function f(Rᵢ₋₁, Kᵢ) Transformation</span>
+              <span class="badge-subtle">32b &rarr; 48b &rarr; 32b</span>
+            </div>
+
+            <!-- Pipeline Visual Breadcrumb -->
+            <div class="feistel-flow-pipeline" aria-label="Feistel function transformation pipeline">
+              <span class="pipe-node">32-BIT R</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-op">EXPANSION E</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-node">48-BIT</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-op">XOR Kᵢ</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-node">8 &times; 6-BIT</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-op">8 S-BOXES</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-node">8 &times; 4-BIT</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-op">P</span>
+              <span class="pipe-arrow">&rarr;</span>
+              <span class="pipe-node pipe-result">32-BIT f(R,K)</span>
+            </div>
+
+            <div class="inspector-flow-grid" style="margin-top: 0.75rem;">
+              <div>
+                <div class="flow-kv"><span class="k">Expansion E(R):</span><span class="v" id="insp-exp-r">—</span></div>
+                <div class="step-explanation">32-bit right half expanded to 48 bits using the E bit-selection table.</div>
+              </div>
+              <div>
+                <div class="flow-kv"><span class="k">E(R) ⊕ Kᵢ:</span><span class="v" id="insp-xor">—</span></div>
+                <div class="step-explanation">Bitwise XOR of expanded block with the 48-bit round subkey.</div>
+              </div>
+              <div>
+                <div class="flow-kv"><span class="k">S-Boxes (S₁–S₈):</span><span class="v" id="insp-sbox">—</span></div>
+                <div class="step-explanation">8 &times; 6-bit chunks non-linearly substituted into 8 &times; 4-bit nibbles.</div>
+              </div>
+              <div>
+                <div class="flow-kv"><span class="k">P Permutation:</span><span class="v" id="insp-f-out">—</span></div>
+                <div class="step-explanation">32-bit S-box result permuted according to the 32-element P table.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level 2 Disclosure: S-Box Flow Details -->
+          <div class="sbox-disclosure-wrapper">
+            <button type="button" id="btn-toggle-sbox-details" class="btn-disclosure">
+              <span id="sbox-details-toggle-text">View S-Box Details (S₁ – S₈ Flow)</span>
+              <span class="disc-arrow" id="sbox-details-toggle-arrow">&#9660;</span>
+            </button>
+            
+            <div class="sbox-details-panel" id="sbox-details-panel" style="display: none;">
+              <!-- 48-Bit to 32-Bit S-Box Transformation Visual Diagram -->
+              <div class="sbox-transformation-overview">
+                <div class="sbox-diagram-header">
+                  <span>48-BIT XOR &rarr; 8 &times; 6-BIT BLOCKS &rarr; 8 S-BOXES &rarr; 8 &times; 4-BIT OUTPUTS (32-BIT TOTAL)</span>
+                  <span id="sbox-overview-status">Click any S-Box to inspect its 4&times;16 Matrix</span>
+                </div>
+                <div class="sbox-blocks-grid" id="sbox-blocks-flow-grid">
+                  <!-- Dynamically populated 8 blocks S1-S8 -->
+                </div>
+              </div>
+
+              <!-- Level 3 Disclosure: Detailed Substitution Table & 4x16 Matrix -->
+              <div class="sbox-matrix-disclosure-wrapper">
+                <button type="button" id="btn-toggle-sbox-table" class="btn-disclosure btn-disclosure-sub">
+                  <span id="sbox-table-toggle-text">Inspect Detailed S-Box Substitution Table &amp; Matrix</span>
+                  <span class="disc-arrow" id="sbox-table-toggle-arrow">&#9660;</span>
+                </button>
+
+                <div class="sbox-table-matrix-panel" id="sbox-table-matrix-panel" style="display: none;">
+                  <!-- Detailed S-Box Substitution Table -->
+                  <div class="step-section-heading" style="margin-top: 0.5rem;">
+                    <span>Detailed S-Box Substitution Table (S₁ – S₈)</span>
+                    <span class="badge-subtle">Click row to switch matrix</span>
+                  </div>
+                  
+                  <div class="sbox-table-wrap">
+                    <table class="sbox-table" id="sbox-details-table" aria-label="S-Box Substitution Details">
+                      <thead>
+                        <tr>
+                          <th style="width: 60px;">S-Box</th>
+                          <th>6-bit Input (b₀..b₅)</th>
+                          <th>Row Bits (b₀b₅) &rarr; Row</th>
+                          <th>Col Bits (b₁..b₄) &rarr; Col</th>
+                          <th>Dec Output</th>
+                          <th>4-bit Binary</th>
+                          <th>Hex</th>
+                        </tr>
+                      </thead>
+                      <tbody id="sbox-table-body">
+                        <!-- Dynamically populated rows S1 to S8 -->
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- S-Box 4x16 Matrix Inspector View -->
+                  <div class="sbox-matrix-card" id="sbox-matrix-card">
+                    <div class="matrix-header-row">
+                      <span class="matrix-title" id="matrix-title">S-Box 1 Substitution Matrix (4 &times; 16)</span>
+                      <span class="matrix-selection-badge" id="matrix-selection-badge">Selected: S1[row][col] = value</span>
+                    </div>
+                    <div class="matrix-table-wrap">
+                      <table class="matrix-table" id="matrix-table-view" aria-label="S-Box Matrix View">
+                        <thead>
+                          <tr>
+                            <th style="width: 50px;">Row \ Col</th>
+                            <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th>
+                            <th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th>
+                          </tr>
+                        </thead>
+                        <tbody id="matrix-table-body">
+                          <!-- Dynamically populated 4 rows x 16 cols with active cell highlight -->
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           TAB 02: KEY SCHEDULE & 16 ROUND SUBKEYS
+           ==================================================================== -->
+      <section class="studio-tab-pane" id="tab-stage2" aria-label="Stage 02: Key Schedule">
+        
+        <div class="stage-subheader">
+          <div class="stage-info-left">
+            <span class="stage-number-tag">Stage 02</span>
+            <div>
+              <h2 class="stage-heading">Key Schedule &amp; 16 Round Subkeys</h2>
+              <p class="stage-description">64-bit Key &rarr; PC-1 (56b) &rarr; Circular Left Shifts &rarr; PC-2 (16 &times; 48b subkeys)</p>
+            </div>
+          </div>
+          <div class="stage-summary-chips">
+            <span class="summary-chip"><span class="chip-k">PC-1:</span> <span class="chip-v" id="summary-pc1">—</span></span>
+            <span class="summary-chip"><span class="chip-k">K₁:</span> <span class="chip-v" id="summary-k1">—</span></span>
+            <span class="summary-chip"><span class="chip-k">K₁₆:</span> <span class="chip-v" id="summary-k16">—</span></span>
+          </div>
+        </div>
+
+        <div class="reg-grid">
+          <div class="reg-card">
+            <div class="reg-card-title"><span>PC-1 Permuted Key</span><span>56 bits</span></div>
+            <div class="reg-card-val" id="stage2-pc1-hex">—</div>
+            <div class="reg-card-sub">Parity bits removed (8 bits dropped)</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Initial Left Half (C₀)</span><span>28 bits</span></div>
+            <div class="reg-card-val" id="stage2-c0-hex">—</div>
+            <div class="reg-card-sub">Bits 1–28 of PC-1</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Initial Right Half (D₀)</span><span>28 bits</span></div>
+            <div class="reg-card-val" id="stage2-d0-hex">—</div>
+            <div class="reg-card-sub">Bits 29–56 of PC-1</div>
+          </div>
+        </div>
+
+        <div class="subkeys-disclosure-bar" style="margin-top: 1.25rem;">
+          <button type="button" id="btn-toggle-subkeys" class="btn btn-sm btn-subkeys-toggle">
+            <span id="subkeys-btn-text">View All 16 Subkeys (K₁ – K₁₆)</span>
+            <span class="disc-arrow" id="subkeys-btn-arrow">&#9660;</span>
+          </button>
+          <span class="subkeys-count-hint">16 &times; 48-bit subkeys generated via left-circular rotations</span>
+        </div>
+
+        <div class="subkeys-table-wrap" id="subkeys-table-wrap" style="display: none;">
+          <table class="subkeys-table" aria-label="16 Round Subkeys Schedule">
+            <thead>
+              <tr>
+                <th style="width: 65px;">Round</th>
+                <th style="width: 65px;">Shift</th>
+                <th>Cᵢ Register (28-bit)</th>
+                <th>Dᵢ Register (28-bit)</th>
+                <th>Subkey Kᵢ (48-bit Hex)</th>
+              </tr>
+            </thead>
+            <tbody id="subkeys-table-body">
+              <!-- Dynamically generated 16 subkeys -->
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           TAB 01: INITIAL PERMUTATION (IP)
+           ==================================================================== -->
+      <section class="studio-tab-pane" id="tab-stage1" aria-label="Stage 01: Initial Permutation">
+        
+        <div class="stage-subheader">
+          <div class="stage-info-left">
+            <span class="stage-number-tag">Stage 01</span>
+            <div>
+              <h2 class="stage-heading">Initial Permutation (IP) &amp; Register Split</h2>
+              <p class="stage-description">64-bit plaintext &rarr; IP &rarr; Left Half (L₀, 32b) ∥ Right Half (R₀, 32b)</p>
+            </div>
+          </div>
+          <div class="stage-summary-chips">
+            <span class="summary-chip"><span class="chip-k">IP:</span> <span class="chip-v" id="summary-ip">—</span></span>
+            <span class="summary-chip"><span class="chip-k">L₀:</span> <span class="chip-v" id="summary-l0">—</span></span>
+            <span class="summary-chip"><span class="chip-k">R₀:</span> <span class="chip-v" id="summary-r0">—</span></span>
+          </div>
+        </div>
+
+        <p class="technical-desc">
+          The 64-bit plaintext is rearranged bit-by-bit according to the standard 64-element Initial Permutation table. The resulting 64-bit output is split into two 32-bit registers: Left Half (L₀, bits 1–32) and Right Half (R₀, bits 33–64). Note that IP = L₀ || R₀.
+        </p>
+
+        <div class="reg-grid">
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Plaintext Block (M)</span><span>64 bits</span></div>
+            <div class="reg-card-val" id="stage1-pt-hex">—</div>
+            <div class="reg-card-sub" id="stage1-pt-bin">Waiting for encryption</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>IP Output Block</span><span>64 bits</span></div>
+            <div class="reg-card-val" id="stage1-ip-hex">—</div>
+            <div class="reg-card-sub" id="stage1-ip-bin">Waiting for encryption</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Left Half (L₀)</span><span>32 bits</span></div>
+            <div class="reg-card-val" id="stage1-l0-hex">—</div>
+            <div class="reg-card-sub" id="stage1-l0-bin">Bits 1–32 of IP</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Right Half (R₀)</span><span>32 bits</span></div>
+            <div class="reg-card-val" id="stage1-r0-hex">—</div>
+            <div class="reg-card-sub" id="stage1-r0-bin">Bits 33–64 of IP</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           TAB 04: FINAL PERMUTATION (IP⁻¹)
+           ==================================================================== -->
+      <section class="studio-tab-pane" id="tab-stage4" aria-label="Stage 04: Final Permutation">
+        
+        <div class="stage-subheader">
+          <div class="stage-info-left">
+            <span class="stage-number-tag">Stage 04</span>
+            <div>
+              <h2 class="stage-heading">Final Permutation (IP⁻¹) &amp; Pre-Output Swap</h2>
+              <p class="stage-description">R₁₆ ∥ L₁₆ (Swapped 64b) &rarr; IP⁻¹ &rarr; Final Ciphertext Block (C)</p>
+            </div>
+          </div>
+          <div class="stage-summary-chips">
+            <span class="summary-chip"><span class="chip-k">Pre-Output:</span> <span class="chip-v" id="summary-preoutput">—</span></span>
+            <span class="summary-chip"><span class="chip-k">Ciphertext:</span> <span class="chip-v" id="summary-cipher">—</span></span>
+          </div>
+        </div>
+
+        <p class="technical-desc">
+          After completing Round 16, the 32-bit registers are combined in reverse order (R₁₆ || L₁₆) to form a 64-bit pre-output block. This pre-output block undergoes the Final Permutation (IP⁻¹), which is the exact mathematical inverse of IP, yielding the authoritative 64-bit ciphertext.
+        </p>
+
+        <div class="stage4-chain-bar" aria-label="Final transformation sequence">
+          <span class="chain-node">L₁₆ / R₁₆ (32b each)</span>
+          <span class="chain-arrow">&rarr;</span>
+          <span class="chain-node">R₁₆ || L₁₆ (Swap Halves, 64b)</span>
+          <span class="chain-arrow">&rarr;</span>
+          <span class="chain-op">IP⁻¹ (Inverse Permutation)</span>
+          <span class="chain-arrow">&rarr;</span>
+          <span class="chain-node chain-final">Ciphertext C (64b)</span>
+        </div>
+
+        <div class="reg-grid">
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Final Left Register (L₁₆)</span><span>32 bits</span></div>
+            <div class="reg-card-val" id="stage4-l16-hex">—</div>
+            <div class="reg-card-sub">Output of Round 16</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Final Right Register (R₁₆)</span><span>32 bits</span></div>
+            <div class="reg-card-val" id="stage4-r16-hex">—</div>
+            <div class="reg-card-sub">Output of Round 16</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-card-title"><span>Pre-Output (R₁₆ || L₁₆)</span><span>64 bits</span></div>
+            <div class="reg-card-val" id="stage4-preoutput-hex">—</div>
+            <div class="reg-card-sub">Swapped 64-bit concatenation</div>
+          </div>
+          <div class="reg-card reg-card-final">
+            <div class="reg-card-title"><span>Final Ciphertext (C)</span><span>64 bits</span></div>
+            <div class="reg-card-val" id="stage4-cipher-hex">—</div>
+            <div class="reg-card-sub">IP⁻¹(R₁₆ || L₁₆) &bull; Verified</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           TAB BINARY: 64-BIT BINARY REGISTER INSPECTOR
+           ==================================================================== -->
+      <section class="studio-tab-pane" id="tab-binary" aria-label="Binary Registers Inspector">
+        
+        <div class="stage-subheader">
+          <div class="stage-info-left">
+            <span class="stage-number-tag">&#9633;</span>
+            <div>
+              <h2 class="stage-heading">64-Bit Binary Register Inspector</h2>
+              <p class="stage-description">Bit-level streams &bull; 8-bit byte partitioning (Bytes 0 to 7)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Binary Inspector Panel Container (Compatible with existing selectors) -->
+        <div class="panel binary-panel" id="panel-binary" style="border: none; background: transparent;">
+          <div id="binary-panel-header" style="display: none;">
+            <span id="heading-binary"></span>
+            <span id="binary-toggle-text"></span>
+          </div>
+          <div class="panel-body binary-panel-body" id="binary-panel-body" style="padding: 0;">
+            <table class="binary-table" aria-label="Binary representation of input and output registers">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">Register</th>
+                  <th style="width: 100px;">Bit Length</th>
+                  <th style="width: 180px;">Hex Value</th>
+                  <th>Binary Representation (Bytes 0 – 7)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="binary-register-label">Plaintext (M)</td>
+                  <td id="pt-bits-count">0 / 64 bits</td>
+                  <td id="pt-hex-preview" style="color: var(--text-primary);">--</td>
+                  <td>
+                    <div id="binary-plaintext" class="binary-byte-stream">
+                      <span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span>
+                      <span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="binary-register-label">Cipher Key (K)</td>
+                  <td id="key-bits-count">0 / 64 bits</td>
+                  <td id="key-hex-preview" style="color: var(--text-primary);">--</td>
+                  <td>
+                    <div id="binary-key" class="binary-byte-stream">
+                      <span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span>
+                      <span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span><span class="byte-chunk">00000000</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="binary-register-label">Ciphertext (C)</td>
+                  <td id="cipher-bits-count">0 / 64 bits</td>
+                  <td id="cipher-hex-preview" style="color: var(--text-primary);">--</td>
+                  <td>
+                    <div id="binary-ciphertext" class="binary-byte-stream">
+                      <span class="byte-chunk">--------</span><span class="byte-chunk">--------</span><span class="byte-chunk">--------</span><span class="byte-chunk">--------</span>
+                      <span class="byte-chunk">--------</span><span class="byte-chunk">--------</span><span class="byte-chunk">--------</span><span class="byte-chunk">--------</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           TAB OVERVIEW: COMPLETE 4-STAGE PIPELINE OVERVIEW
+           ==================================================================== -->
+      <section class="studio-tab-pane" id="tab-overview" aria-label="Pipeline Executive Overview">
+        
+        <div class="stage-subheader">
+          <div class="stage-info-left">
+            <span class="stage-number-tag">&#8942;</span>
+            <div>
+              <h2 class="stage-heading">DES End-to-End Pipeline Overview</h2>
+              <p class="stage-description">Executive visual walkthrough of all 4 major transformations</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="overview-pipeline-cards">
+          
+          <!-- Stage 1 Overview -->
+          <div class="overview-stage-card" data-switch="tab-stage1">
+            <div class="card-step-num">STAGE 01</div>
+            <div class="card-step-title">Initial Permutation (IP)</div>
+            <div class="card-step-desc">Rearranges the 64-bit plaintext bits into L₀ and R₀ (32 bits each).</div>
+            <div class="card-step-val">
+              <span class="val-lbl">IP Output:</span>
+              <span class="val-mono" id="overview-ip-val">—</span>
+            </div>
+            <button type="button" class="btn btn-xs btn-outline">Explore Stage 01 &rarr;</button>
+          </div>
+
+          <!-- Stage 2 Overview -->
+          <div class="overview-stage-card" data-switch="tab-stage2">
+            <div class="card-step-num">STAGE 02</div>
+            <div class="card-step-title">Key Schedule (PC-1 &amp; PC-2)</div>
+            <div class="card-step-desc">Drops 8 parity bits to create 56-bit key, rotated across 16 rounds into subkeys K₁..K₁₆.</div>
+            <div class="card-step-val">
+              <span class="val-lbl">Subkeys:</span>
+              <span class="val-mono" id="overview-subkeys-val">16 &times; 48-bit keys</span>
+            </div>
+            <button type="button" class="btn btn-xs btn-outline">Explore Key Schedule &rarr;</button>
+          </div>
+
+          <!-- Stage 3 Overview -->
+          <div class="overview-stage-card highlight-card" data-switch="tab-stage3">
+            <div class="card-step-num">STAGE 03</div>
+            <div class="card-step-title">16 Feistel Rounds</div>
+            <div class="card-step-desc">Core Feistel iterations: Expansion E &rarr; XOR with Subkey &rarr; 8 S-Boxes &rarr; P-Permutation.</div>
+            <div class="card-step-val">
+              <span class="val-lbl">L₁₆ / R₁₆:</span>
+              <span class="val-mono" id="overview-rounds-val">16 Rounds Completed</span>
+            </div>
+            <button type="button" class="btn btn-xs btn-primary">Open Feistel Studio &rarr;</button>
+          </div>
+
+          <!-- Stage 4 Overview -->
+          <div class="overview-stage-card" data-switch="tab-stage4">
+            <div class="card-step-num">STAGE 04</div>
+            <div class="card-step-title">Final Permutation (IP⁻¹)</div>
+            <div class="card-step-desc">Reverses halves (R₁₆ || L₁₆) and applies inverse Initial Permutation to produce ciphertext.</div>
+            <div class="card-step-val">
+              <span class="val-lbl">Ciphertext:</span>
+              <span class="val-mono" id="overview-cipher-val">—</span>
+            </div>
+            <button type="button" class="btn btn-xs btn-outline">Explore Stage 04 &rarr;</button>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- Technical Studio Footer -->
+    <footer class="app-footer">
+      <div>Standard: National Bureau of Standards (NBS) FIPS PUB 46-3 Specification</div>
+      <div>Phase 5 Complete &bull; Verified Academic DES Engine Connected</div>
+    </footer>
+
+  </main>
+
+  <!-- Script Modules in Authoritative Dependency Order -->
+  <script src="js/desTables.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/des.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
