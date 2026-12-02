@@ -1,3 +1,4 @@
+> **Note:** This project was generated primarily with AI tools as a learning exercise. I did not independently implement it.
 # DES Cryptographic Studio & Visualizer (FIPS PUB 46-3)
 
 A high-precision, interactive cryptographic laboratory and Feistel network visualizer for the **Data Encryption Standard (DES)** as specified in **NBS FIPS PUB 46-3**.
