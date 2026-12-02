@@ -3,7 +3,6 @@
 
 A high-precision, interactive cryptographic laboratory and Feistel network visualizer for the **Data Encryption Standard (DES)** as specified in **NBS FIPS PUB 46-3**.
 
-![DES Studio Preview](index.html)
 
 ## Features
 
